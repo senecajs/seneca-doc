@@ -33,15 +33,16 @@ describe('doc', () => {
     var out = await si.post('sys:doc,describe:plugin', { plugin: 'doc' })
     expect(out.plugin).toEqual('doc')
     expect(out.def.name).toEqual('doc')
-    expect(out.actions[0].pattern).toEqual('describe:plugin,sys:doc')
+    // Seneca 4 lists patterns in a fixed order, by property name and value.
     expect(out.actions.map(a => a.pattern)).toEqual([
-      'describe:plugin,sys:doc',
-      'describe:pin,sys:doc'
+      'describe:pin,sys:doc',
+      'describe:plugin,sys:doc'
     ])
-    expect(out.actions[0].desc).toEqual(
+    var plugin_action = out.actions[1]
+    expect(plugin_action.desc).toEqual(
       'Provide introspection data for a plugin and its actions.'
     )
-    expect(Kinds.is_shape_node(out.actions[0].rules.plugin)).toEqual(true)
+    expect(Kinds.is_shape_node(plugin_action.rules.plugin)).toEqual(true)
     expect(Kinds.is_shape(out.options_shape)).toEqual(true)
   })
 
