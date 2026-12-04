@@ -114,9 +114,14 @@ module.exports.preload = function() {
             : Path.dirname(plugin.requirepath)
 
           if (!Path.isAbsolute(doc_path_folder)) {
+            // The id of the main module is '.', not its file path.
+            var module_path =
+              '.' === plugin.modulepath && require.main
+                ? require.main.filename
+                : plugin.modulepath
             doc_path_folder = doc_path_folder.startsWith('..')
-              ? Path.resolve(Path.dirname(plugin.modulepath), doc_path_folder)
-              : Path.dirname(plugin.modulepath)
+              ? Path.resolve(Path.dirname(module_path), doc_path_folder)
+              : Path.dirname(module_path)
           }
 
           const doc_path_files = [

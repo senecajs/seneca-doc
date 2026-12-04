@@ -111,3 +111,7 @@ Where these items mention Seneca 3, the Seneca 4 prerelease, Node.js
   includes `docs/` and this change log.
 * Repository URLs point at senecajs/seneca-doc. The GitHub Actions
   workflow patch in `.patches/` triggers the build on the `master` branch.
+* A plugin loaded by a relative path such as `..` from the main module
+  (`node app.js`, or a test file run by `node --test`) finds its doc file
+  next to the plugin. use-plugin records the main module as `.`, which
+  was resolved against the working directory.
