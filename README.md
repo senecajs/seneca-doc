@@ -182,8 +182,11 @@ touch.
 
 ### Running tests
 
-The tests use [jest](https://jestjs.io) and run on Node.js 24 or later,
-against the Seneca 4 declared as a development dependency:
+The tests use the Node.js test runner (`node:test`) with
+`node:assert/strict`, and run on Node.js 24 or later (`.nvmrc` selects
+24), against the Seneca 4 declared as a development dependency.
+`npm test` prints a coverage report of `doc.js`, `doc-doc.js` and
+`lib/`:
 
 ```sh
 npm install
