@@ -98,16 +98,27 @@ Where these items mention Seneca 3, the Seneca 4 prerelease, Node.js
   instead of a quoted placeholder; an action documented with `path` ends
   with the same separator as the others; a blank line precedes the
   Parameters heading.
-* Tests run on Node.js 24 and 22 with jest 29, against seneca
-  4.0.0-rc5 (and the unreleased 4.0.0); they close every instance and no
-  longer rewrite `test/test.md`. New tests cover doc files, `meta.doc`,
-  definition function properties, errors, exports and rendering; the
-  commented out validation test is restored, with seneca-joi as a
-  development dependency. `seneca-plugin-validator`, which no test used,
-  is removed.
+* Tests run on the Node.js test runner (`node:test`) with
+  `node:assert/strict`, on Node.js 24 and 26, against seneca 4.0.0; they
+  close every instance and no longer rewrite `test/test.md`. New tests
+  cover doc files, `meta.doc`, definition function properties, errors,
+  exports and rendering; the commented out validation test is restored,
+  with seneca-joi as a development dependency. `seneca-plugin-validator`,
+  which no test used, is removed.
 * Documentation reorganized following Diátaxis: a README landing page and
   `docs/` with a tutorial (complete example in `docs/examples/shop`),
   how-to guides, reference pages and an explanation. The package now
   includes `docs/` and this change log.
 * Repository URLs point at senecajs/seneca-doc. The GitHub Actions
   workflow patch in `.patches/` triggers the build on the `master` branch.
+* Tests: jest 29 is replaced by the Node.js test runner. The 28 tests are
+  the same. `toEqual` is `equal` or `deepEqual`, `toContain` is
+  `includes`, `toThrow` matches the error message, and
+  `rejects.toMatchObject` is `assert.rejects` with the error code.
+  `npm test` prints a coverage report of `doc.js`, `doc-doc.js` and
+  `lib/`, with no threshold. jest and the `test-watch` script are removed.
+  The repository has an `.nvmrc` that selects Node.js 24.
+* A plugin loaded by a relative path such as `..` from the main module
+  (`node app.js`, or a test file run by `node --test`) finds its doc file
+  next to the plugin. use-plugin records the main module as `.`, which
+  was resolved against the working directory.

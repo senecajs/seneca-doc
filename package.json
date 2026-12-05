@@ -7,9 +7,8 @@
     "seneca-doc": "./bin/seneca-doc-exec.js"
   },
   "scripts": {
-    "test": "jest --coverage",
-    "test-some": "jest -t",
-    "test-watch": "jest --coverage --watchAll",
+    "test": "node --test --test-timeout=11111 --experimental-test-coverage --test-coverage-include=doc.js --test-coverage-include=doc-doc.js --test-coverage-include=\"lib/**\" \"test/*.test.js\"",
+    "test-some": "node --test --test-timeout=11111 --test-name-pattern=\"$TEST_PATTERN\" \"test/*.test.js\"",
     "doc": "node ./bin/seneca-doc-exec.js",
     "prettier": "prettier --write *.js lib/*.js bin/*.js test/*.js",
     "clean": "rm -rf node_modules package-lock.json yarn.lock",
@@ -64,7 +63,6 @@
     "seneca": "^4.0.0"
   },
   "devDependencies": {
-    "jest": "^29.7.0",
     "seneca": "^4.0.0"
   }
 }
