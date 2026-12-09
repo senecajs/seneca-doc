@@ -37,8 +37,20 @@ builds the shape as Seneca does. Nested options are listed as
 value in JSON when that is a string, number or boolean (optional values
 made with `Skip` show no default), and then ` : ` and the description
 of a rule made with `.Describe('...')`; properties ending in `$`
-(directives such as `init$`) are left out. Without options the section
-says `*None.*`.
+(directives such as `init$`) are left out, as is the empty `errors`
+object that Seneca adds to the defaults of a plugin with error
+messages. An object option without properties, such as `sdk: {}`, is
+listed as `object`. An option made with `One`, `Some` or `All` shows
+the types of its alternatives (`number | null`, joined with `&` for
+`All`) and then the default that an absent value takes, from the first
+alternative that accepts an absent value for `One` and the last for
+`Some`; otherwise it shows `required`, unless it is optional (`Skip`):
+
+```markdown
+* `temperature` : number | null <i><small>0.7</small></i>
+```
+
+Without options the section says `*None.*`.
 
 ## `action-list`
 

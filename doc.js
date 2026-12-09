@@ -13,12 +13,12 @@ module.exports.defaults = {
 
   // True when the seneca-doc command line tool is generating
   // documentation. Exported as `doc/generating`.
-  generating: false
+  generating: false,
 }
 
 module.exports.errors = {
   plugin_missing: 'Plugin name missing from message: <%=msg%>',
-  pin_missing: 'Pin missing from message: <%=msg%>'
+  pin_missing: 'Pin missing from message: <%=msg%>',
 }
 
 // Doc definitions are validated with the Shape builders of Seneca
@@ -29,7 +29,7 @@ function make_doc_shapes(valid) {
     // sections.
     docdef: valid({
       messages: Object,
-      sections: valid.Skip(Object)
+      sections: valid.Skip(Object),
     }),
 
     // Documentation of a single action, keyed by action function name.
@@ -38,8 +38,8 @@ function make_doc_shapes(valid) {
       validate: valid.Skip(Object),
       examples: valid.Skip(Object),
       reply_desc: valid.Skip(Object),
-      path: valid.Skip(String)
-    })
+      path: valid.Skip(String),
+    }),
   }
 }
 
@@ -63,9 +63,9 @@ function make_docutil(seneca) {
       throw new Error(
         '@seneca/doc no longer provides Joi to doc definitions: ' +
           'describe parameters with valid (the Shape builders of Seneca), ' +
-          'or require Joi from your own dependencies.'
+          'or require Joi from your own dependencies.',
       )
-    }
+    },
   })
 
   return docutil
@@ -75,12 +75,12 @@ function make_docutil(seneca) {
 // `doc` property of the plugin meta data (returned by the definition
 // function), the `doc` (or `docdef`) property of the definition function,
 // or a `<name>-doc.js` file next to the plugin module.
-module.exports.preload = function() {
+module.exports.preload = function () {
   const seneca = this
   const shapes = make_doc_shapes(seneca.valid)
 
   // TODO: replace with ordu task when seneca.add is updated to use ordu
-  seneca.private$.action_modifiers.push(function(actdef) {
+  seneca.private$.action_modifiers.push(function (actdef) {
     var actdoc = {}
 
     if (
@@ -99,10 +99,7 @@ module.exports.preload = function() {
         }
 
         // NOTE `doc` is preferred as consistent with meta
-        else if (
-          plugin.define &&
-          (plugin.define.doc || plugin.define.docdef)
-        ) {
+        else if (plugin.define && (plugin.define.doc || plugin.define.docdef)) {
           docdef = plugin.define.doc || plugin.define.docdef
         }
 
@@ -130,7 +127,7 @@ module.exports.preload = function() {
             'src/' + actdef.plugin_name + '-doc.js',
             'src/' + actdef.plugin_name + 'Doc.js',
             'dist/' + actdef.plugin_name + '-doc.js',
-            'dist/' + actdef.plugin_name + 'Doc.js'
+            'dist/' + actdef.plugin_name + 'Doc.js',
           ]
 
           let doc_path_file
@@ -178,7 +175,7 @@ module.exports.preload = function() {
                 actdef.pattern +
                 ' (' +
                 actdef_func_name +
-                ') documentation invalid'
+                ') documentation invalid',
             )
           } else {
             actdoc = {}
@@ -220,22 +217,22 @@ function doc(options) {
     examples: {
       'plugin:entity': 'Describe the seneca-entity plugin.',
       'plugin:entity$foo':
-        'Describe the seneca-entity plugin instance with tag _foo_.'
+        'Describe the seneca-entity plugin instance with tag _foo_.',
     },
     // Documentation only: Seneca does not validate with these rules.
     validate: {
       plugin: valid
         .Required(String)
         .Describe(
-          'The full name of the plugin (if tagged, use the form name$tag).'
-        )
+          'The full name of the plugin (if tagged, use the form name$tag).',
+        ),
     },
     reply_desc: {
       def: '{ Seneca plugin record }',
       plugin: 'plugin parameter',
       actions: ['{ Seneca action definition }'],
-      options_shape: '{ Shape of the plugin options, or null }'
-    }
+      options_shape: '{ Shape of the plugin options, or null }',
+    },
   })
 
   function describe_plugin_msg(msg, reply) {
@@ -257,7 +254,7 @@ function doc(options) {
 
     var actions = []
     var list = instance.list()
-    list.forEach(function(pat) {
+    list.forEach(function (pat) {
       if ('seneca' == pat.role) return
 
       var actdef = instance.find(pat)
@@ -274,7 +271,7 @@ function doc(options) {
       def: def,
       plugin: plugin,
       actions: actions,
-      options_shape: intern.options_shape(instance, def)
+      options_shape: intern.options_shape(instance, def),
     }
   }
 
@@ -286,14 +283,14 @@ function doc(options) {
 
     var actions = []
     var list = seneca.list(msg.pin)
-    list.forEach(function(pat) {
+    list.forEach(function (pat) {
       var actdef = seneca.find(pat)
       actions.push(actdef)
     })
 
     reply({
       pin: msg.pin,
-      actions: actions
+      actions: actions,
     })
   }
 
@@ -301,14 +298,14 @@ function doc(options) {
   describe_pin.validate = {
     pin: valid
       .Required(valid.Any())
-      .Describe('The pin sub pattern in string or object format.')
+      .Describe('The pin sub pattern in string or object format.'),
   }
 
   return {
     exportmap: {
       describe_plugin: describe_plugin,
-      generating: options.generating
-    }
+      generating: options.generating,
+    },
   }
 }
 
@@ -321,7 +318,7 @@ const intern = (module.exports.intern = {
   // Seneca does when it validates them: a plain object, a shape, or a
   // function of `{ valid }` that returns either. Seneca 4 does not record
   // the shape on the plugin record.
-  options_shape: function(instance, def) {
+  options_shape: function (instance, def) {
     if (null == def) {
       return null
     }
@@ -351,5 +348,5 @@ const intern = (module.exports.intern = {
     } catch (e) {
       return null
     }
-  }
+  },
 })

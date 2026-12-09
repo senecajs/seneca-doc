@@ -24,18 +24,18 @@ async function inspect_local_plugin() {
   const extra_plugins = Array.isArray(parg)
     ? parg
     : 'string' === typeof parg
-    ? [parg]
-    : null
+      ? [parg]
+      : null
 
   // NOTE: use -t for further top level names
   const top = ['role', 'sys']
     .concat(String(argv.t || '').split(','))
-    .filter(x => '' != x)
+    .filter((x) => '' != x)
 
   const options = {
     legacy: false,
     plugins: extra_plugins,
-    top: top
+    top: top,
   }
 
   const plugin = await Inspect(LocalFolder, LocalPackage, options)

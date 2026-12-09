@@ -9,6 +9,6 @@ module.exports = function p1() {
   })
 
   return {
-    doc: Doc
+    doc: Doc,
   }
 }

@@ -1,4 +1,4 @@
-module.exports = function(seneca, docutil) {
+module.exports = function (seneca, docutil) {
   var valid = docutil.valid
 
   return {
@@ -6,9 +6,9 @@ module.exports = function(seneca, docutil) {
       a1: {
         desc: 'a1',
         validate: {
-          x: valid.Required(String)
-        }
-      }
-    }
+          x: valid.Required(String),
+        },
+      },
+    },
   }
 }

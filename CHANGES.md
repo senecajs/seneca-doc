@@ -33,6 +33,16 @@ part of this release, as amended here.
   (`intern.walk_joi_options`). `intern.walk_gubu_options` and
   `intern.gubuflags` of `lib/render.js` are renamed
   `walk_shape_options` and `shapeflags`.
+* The Options section lists an object option without properties (such
+  as `sdk: {}`) as `object` instead of leaving it out, says `*None.*`
+  also when the options shape has no options, and renders an option made
+  with `One`, `Some` or `All` with the types of its alternatives and the
+  default an absent value takes (for example
+  `number | null <i><small>0.7</small></i>`) instead of
+  `list <i><small>required</small></i>`. The empty `errors` object that
+  Seneca adds to plugin defaults is still left out. New helpers
+  `intern.optnames`, `intern.alternatives` and `intern.shapetype` of
+  `lib/render.js`.
 * The renderer reads `actdef.shape` instead of the deprecated
   `actdef.gubu` (D2, `SENECA_DEP_ACTDEF_GUBU`), and the tests use
   `Seneca.valid` instead of `seneca.util.Gubu` (D2,

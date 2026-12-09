@@ -37,13 +37,14 @@ describe('doc', () => {
     assert.equal(out.plugin, 'doc')
     assert.equal(out.def.name, 'doc')
     // Seneca 4 lists patterns in a fixed order, by property name and value.
-    assert.deepEqual(out.actions.map(a => a.pattern), [
-      'describe:pin,sys:doc',
-      'describe:plugin,sys:doc'
-    ])
+    assert.deepEqual(
+      out.actions.map((a) => a.pattern),
+      ['describe:pin,sys:doc', 'describe:plugin,sys:doc'],
+    )
     var plugin_action = out.actions[1]
-    assert.equal(plugin_action.desc,
-      'Provide introspection data for a plugin and its actions.'
+    assert.equal(
+      plugin_action.desc,
+      'Provide introspection data for a plugin and its actions.',
     )
     assert.equal(Kinds.is_shape_node(plugin_action.rules.plugin), true)
     assert.equal(Kinds.is_shape(out.options_shape), true)
@@ -61,22 +62,25 @@ describe('doc', () => {
   test('describe-plugin-dashed-name', async () => {
     var si = makeSeneca().use({
       name: 'my-plug',
-      define: function() {
+      define: function () {
         this.add('p:my-plug,a:1', function a1(msg, reply) {
           reply({ ok: true })
         })
-      }
+      },
     })
     await ready(si)
     var out = await si.post('sys:doc,describe:plugin', { plugin: 'my-plug' })
     assert.equal(out.plugin, 'my_plug')
-    assert.deepEqual(out.actions.map(a => a.pattern), ['a:1,p:my-plug'])
+    assert.deepEqual(
+      out.actions.map((a) => a.pattern),
+      ['a:1,p:my-plug'],
+    )
   })
 
   test('describe-plugin-missing', async () => {
     var si = await ready(makeSeneca())
     await assert.rejects(si.post('sys:doc,describe:plugin'), {
-      code: 'plugin_missing'
+      code: 'plugin_missing',
     })
   })
 
@@ -87,16 +91,16 @@ describe('doc', () => {
     assert.equal(out.actions.length > 0, true)
 
     out = await si.post('sys:doc,describe:pin', { pin: { sys: 'doc' } })
-    assert.deepEqual(out.actions.map(a => a.pattern).sort(), [
+    assert.deepEqual(out.actions.map((a) => a.pattern).sort(), [
       'describe:pin,sys:doc',
-      'describe:plugin,sys:doc'
+      'describe:plugin,sys:doc',
     ])
   })
 
   test('describe-pin-missing', async () => {
     var si = await ready(makeSeneca())
     await assert.rejects(si.post('sys:doc,describe:pin'), {
-      code: 'pin_missing'
+      code: 'pin_missing',
     })
   })
 
@@ -141,11 +145,13 @@ describe('doc', () => {
     instances.push(si)
     await ready(si)
 
-    assert.equal(si.find('sys:doc,describe:pin').desc,
-      'Provide introspection data for actions matching a _pin_ (a sub pattern).'
+    assert.equal(
+      si.find('sys:doc,describe:pin').desc,
+      'Provide introspection data for actions matching a _pin_ (a sub pattern).',
     )
-    assert.equal(si.find_plugin('doc').docpath,
-      Path.join(__dirname, '..', 'doc-doc.js')
+    assert.equal(
+      si.find_plugin('doc').docpath,
+      Path.join(__dirname, '..', 'doc-doc.js'),
     )
   })
 
@@ -183,16 +189,17 @@ describe('doc', () => {
     var shapes = Plugin.intern.make_doc_shapes(si.valid)
 
     var docdef = { messages: { a1: { desc: 'a1' } } }
-    assert.deepEqual(Plugin.intern.attempt(shapes.docdef, docdef, 'invalid'),
-      docdef
+    assert.deepEqual(
+      Plugin.intern.attempt(shapes.docdef, docdef, 'invalid'),
+      docdef,
     )
     assert.throws(
       () => Plugin.intern.attempt(shapes.docdef, { sections: {} }, 'invalid'),
-      { message: /^invalid .*messages/ }
+      { message: /^invalid .*messages/ },
     )
     assert.throws(
       () => Plugin.intern.attempt(shapes.actdoc, { desc: 'a', foo: 1 }, 'bad'),
-      { message: /^bad .*foo/ }
+      { message: /^bad .*foo/ },
     )
   })
 
@@ -244,10 +251,14 @@ describe('doc', () => {
     var md = Render.options(out)
     assert.equal(md[0].name, 'options')
     assert.ok(md[0].text.includes('## Options'))
-    assert.ok(md[0].text.includes('* `test` : boolean <i><small>false</small></i>'))
-    assert.ok(md[0].text.includes(
-      '* `generating` : boolean <i><small>false</small></i>'
-    ))
+    assert.ok(
+      md[0].text.includes('* `test` : boolean <i><small>false</small></i>'),
+    )
+    assert.ok(
+      md[0].text.includes(
+        '* `generating` : boolean <i><small>false</small></i>',
+      ),
+    )
     assert.ok(!md[0].text.includes('errors'))
   })
 
@@ -259,7 +270,7 @@ describe('doc', () => {
       note: valid.Skip(String),
       level: valid.Skip(Number).Describe('Log level.'),
       handler: () => null,
-      init$: true
+      init$: true,
     })
     var md = Render.options({ def: {}, options_shape: shape })[0].text
     assert.ok(md.includes('* `currency` : string <i><small>"EUR"</small></i>'))
@@ -271,6 +282,85 @@ describe('doc', () => {
     assert.ok(!md.includes('init$'))
 
     assert.ok(Render.options({ def: {} })[0].text.includes('*None.*'))
+  })
+
+  // An object option without properties is an option; a shape without
+  // options says *None.*.
+  test('options_section_empty', async () => {
+    var md = Render.options({
+      def: {},
+      options_shape: valid({
+        sdk: {},
+        wide: valid.Open({}),
+        errors: {},
+        init$: true,
+      }),
+    })[0].text
+    assert.ok(md.includes('* `sdk` : object\n'))
+    assert.ok(md.includes('* `wide` : object\n'))
+    assert.ok(!md.includes('*None.*'))
+
+    // Seneca adds `errors: {}` to the defaults of a plugin with errors.
+    assert.ok(!md.includes('errors'))
+
+    md = Render.options({ def: {}, options_shape: valid({ init$: true }) })[0]
+      .text
+    assert.ok(md.includes('## Options\n\n*None.*'))
+  })
+
+  // One, Some and All (Shape type list) show the types of the alternatives,
+  // and the default an absent value takes.
+  test('options_section_alternatives', async () => {
+    var shape = valid({
+      temperature: valid.One(valid.Default(0.7), null),
+      region: valid.One(valid.Default('us-east-1'), null),
+      merge: valid.One(true, false, undefined),
+      either: valid.One(String, Number),
+      file: valid.Skip(valid.One(String, [String])),
+      last: valid.Some(valid.Default(1), valid.Default(2)),
+      all: valid.All(Number),
+      note: valid.One(String, Object).Describe('A note.'),
+    })
+    var md = Render.options({ def: {}, options_shape: shape })[0].text
+    assert.ok(
+      md.includes(
+        '* `temperature` : number | null <i><small>0.7</small></i>\n',
+      ),
+    )
+    assert.ok(
+      md.includes(
+        '* `region` : string | null <i><small>"us-east-1"</small></i>\n',
+      ),
+    )
+    assert.ok(
+      md.includes('* `merge` : boolean | any <i><small>true</small></i>\n'),
+    )
+    assert.ok(
+      md.includes(
+        '* `either` : string | number <i><small>required</small></i>\n',
+      ),
+    )
+    assert.ok(md.includes('* `file` : string | array\n'))
+    assert.ok(md.includes('* `last` : number <i><small>2</small></i>\n'))
+    assert.ok(md.includes('* `all` : number <i><small>required</small></i>\n'))
+    assert.ok(
+      md.includes(
+        '* `note` : string | object <i><small>required</small></i>\n : A note.\n',
+      ),
+    )
+    assert.ok(!md.includes('list'))
+
+    // The defaults shown are those Seneca applies.
+    assert.deepEqual(shape({ either: 'a', note: 'b', all: 1 }), {
+      temperature: 0.7,
+      region: 'us-east-1',
+      merge: true,
+      either: 'a',
+      file: [],
+      last: 2,
+      all: 1,
+      note: 'b',
+    })
   })
 
   // Options shape: built from the plugin defaults, as Seneca does.
@@ -289,13 +379,13 @@ describe('doc', () => {
     assert.deepEqual(options_shape(si, { defaults: { a: 1 } })({}), { a: 1 })
     assert.deepEqual(
       options_shape(si, { defaults: ({ valid }) => valid({ c: 3 }) })({}),
-      { c: 3 }
+      { c: 3 },
     )
     assert.deepEqual(
       options_shape(si, { defaults: ({ valid }) => ({ d: valid.Default(4) }) })(
-        {}
+        {},
       ),
-      { d: 4 }
+      { d: 4 },
     )
   })
 
@@ -304,9 +394,7 @@ describe('doc', () => {
     var out = await si.post('sys:doc,describe:plugin', { plugin: 'doc' })
     var md = Render.action_list(out)[0].text
     assert.ok(md.includes('## Action Patterns'))
-    assert.ok(md.includes(
-      '* [describe:pin,sys:doc](#-describepinsysdoc-)'
-    ))
+    assert.ok(md.includes('* [describe:pin,sys:doc](#-describepinsysdoc-)'))
     assert.ok(md.includes('describe:plugin,sys:doc'))
 
     md = Render.action_list(out, { top: ['sys'] })[0].text
@@ -319,16 +407,20 @@ describe('doc', () => {
     var md = Render.action_desc(out, { top: ['sys'] })[0].text
     assert.ok(md.includes('## Action Descriptions'))
     assert.ok(md.includes('### &laquo; `sys:doc,describe:plugin` &raquo;'))
-    assert.ok(md.includes(
-      'Provide introspection data for a plugin and its actions.'
-    ))
+    assert.ok(
+      md.includes('Provide introspection data for a plugin and its actions.'),
+    )
     assert.ok(md.includes('* `sys:doc,describe:plugin,plugin:entity`'))
-    assert.ok(md.includes(
-      '* __plugin__ : _string_ : The full name of the plugin (if tagged, use the form name$tag).'
-    ))
-    assert.ok(md.includes(
-      '* __pin__ : _any_ : The pin sub pattern in string or object format.'
-    ))
+    assert.ok(
+      md.includes(
+        '* __plugin__ : _string_ : The full name of the plugin (if tagged, use the form name$tag).',
+      ),
+    )
+    assert.ok(
+      md.includes(
+        '* __pin__ : _any_ : The pin sub pattern in string or object format.',
+      ),
+    )
     assert.ok(md.includes('#### Replies With'))
     assert.ok(md.includes("plugin: 'plugin parameter'"))
   })
@@ -341,11 +433,11 @@ describe('doc', () => {
         {
           x: String,
           y: this.valid.Default(1),
-          z: this.valid.Skip(String).Describe('The z.')
+          z: this.valid.Skip(String).Describe('The z.'),
         },
         function a1(msg, reply) {
           reply({ y: msg.x })
-        }
+        },
       )
     })
     await ready(si)
@@ -353,7 +445,9 @@ describe('doc', () => {
     var md = Render.action_desc(out)[0].text
     assert.ok(md.includes('* __x__ : _string_\n'))
     assert.ok(md.includes('* __y__ : _number_ (optional, default: `1`)'))
-    assert.ok(md.includes('* __z__ : _string_ (optional, default: ``) : The z.'))
+    assert.ok(
+      md.includes('* __z__ : _string_ (optional, default: ``) : The z.'),
+    )
   })
 
   // Joi rules in validate annotations are rendered from their description,
@@ -366,17 +460,17 @@ describe('doc', () => {
           rules: {
             b: joiLike('string', {
               presence: 'required',
-              description: 'The b.'
+              description: 'The b.',
             }),
             c: joiLike('number', { default: 2 }),
-            d: 'other'
-          }
-        }
-      ]
+            d: 'other',
+          },
+        },
+      ],
     })[0].text
-    assert.ok(md.includes(
-      '* __b__ : string <i><small>required</small></i>\n : The b.'
-    ))
+    assert.ok(
+      md.includes('* __b__ : string <i><small>required</small></i>\n : The b.'),
+    )
     assert.ok(md.includes('* __c__ : number <i><small>2</small></i>'))
     assert.ok(md.includes("* __d__ : 'other'"))
   })
@@ -386,7 +480,7 @@ describe('doc', () => {
     var path = Path.join(dir, 'a1.md')
     Fs.writeFileSync(path, 'From a file.')
     var md = Render.action_desc({
-      actions: [{ pattern: 'a:1', desc: 'ignored', path: path }]
+      actions: [{ pattern: 'a:1', desc: 'ignored', path: path }],
     })[0].text
     assert.ok(md.includes('### &laquo; `a:1` &raquo;'))
     assert.ok(md.includes('From a file.'))
@@ -398,14 +492,14 @@ describe('doc', () => {
     var path = Path.join(dir, 'usage.md')
     Fs.writeFileSync(path, 'Usage text.')
     var out = Render.sections({
-      def: { docdef: { sections: { usage: { path: path } } } }
+      def: { docdef: { sections: { usage: { path: path } } } },
     })
     assert.deepEqual(out, [{ name: 'SECTION:usage', text: 'Usage text.' }])
 
     assert.deepEqual(Render.sections({}), [])
     assert.throws(
       () => Render.sections({ def: { docdef: { sections: { bad: {} } } } }),
-      { message: /invalid/ }
+      { message: /invalid/ },
     )
   })
 
@@ -423,10 +517,12 @@ e
 `
     var out = Inject.update_source(src, {
       foo: [{ name: 'foo', text: 'BBB' }],
-      bar: [{ name: 'bar', text: 'DDD' }]
+      bar: [{ name: 'bar', text: 'DDD' }],
     })
 
-    assert.equal(out, `
+    assert.equal(
+      out,
+      `
 a
 <!--START:foo-->
 BBB
@@ -436,12 +532,13 @@ c
 DDD
 <!--END:bar-->
 e
-`)
+`,
+    )
 
     // Text with $ is inserted literally; unknown markers are left alone.
     out = Inject.update_source(src, {
       foo: [{ name: 'foo', text: 'cost $1' }],
-      zed: [{ name: 'zed', text: 'ZZZ' }]
+      zed: [{ name: 'zed', text: 'ZZZ' }],
     })
     assert.ok(out.includes('<!--START:foo-->\ncost $1\n<!--END:foo-->'))
     assert.ok(!out.includes('ZZZ'))
@@ -457,7 +554,7 @@ e
 
     Inject.update_file(path, {
       foo: [{ name: 'foo', text: '' + foo_text }],
-      bar: [{ name: 'bar', text: '' + bar_text }]
+      bar: [{ name: 'bar', text: '' + bar_text }],
     })
 
     var out = Fs.readFileSync(path).toString()
@@ -473,8 +570,9 @@ e
     assert.equal(rin('a:1,role:bar', top), 'role:bar,a:1')
     assert.equal(rin('b:2,role:bar,a:1', top), 'role:bar,a:1,b:2')
     assert.equal(rin('sys:foo,a:1,role:bar', top), 'role:bar,sys:foo,a:1')
-    assert.equal(rin('b:2,role:bar,a:1,sys:foo', top),
-      'role:bar,sys:foo,a:1,b:2'
+    assert.equal(
+      rin('b:2,role:bar,a:1,sys:foo', top),
+      'role:bar,sys:foo,a:1,b:2',
     )
     assert.equal(rin('b:2,a:1'), 'a:1,b:2')
   })
@@ -483,14 +581,12 @@ e
   function joiLike(type, flags) {
     return {
       [Symbol.for('@hapi/joi/schema')]: { version: '17' },
-      describe: () => ({ type, flags })
+      describe: () => ({ type, flags }),
     }
   }
 
   function makeSeneca(config, plugin_options) {
-    const si = Seneca(config)
-      .test()
-      .use(Plugin, plugin_options)
+    const si = Seneca(config).test().use(Plugin, plugin_options)
     instances.push(si)
     return si
   }
