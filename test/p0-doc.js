@@ -5,8 +5,8 @@ module.exports = {
     a1: {
       desc: 'a1',
       validate: {
-        x: valid.Required(String)
-      }
-    }
-  }
+        x: valid.Required(String),
+      },
+    },
+  },
 }
