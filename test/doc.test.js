@@ -434,6 +434,7 @@ describe('doc', () => {
           x: String,
           y: this.valid.Default(1),
           z: this.valid.Skip(String).Describe('The z.'),
+          o: this.valid.Skip({}),
         },
         function a1(msg, reply) {
           reply({ y: msg.x })
@@ -445,9 +446,10 @@ describe('doc', () => {
     var md = Render.action_desc(out)[0].text
     assert.ok(md.includes('* __x__ : _string_\n'))
     assert.ok(md.includes('* __y__ : _number_ (optional, default: `1`)'))
-    assert.ok(
-      md.includes('* __z__ : _string_ (optional, default: ``) : The z.'),
-    )
+
+    // An absent Skip value stays absent, so it has no default.
+    assert.ok(md.includes('* __z__ : _string_ (optional) : The z.'))
+    assert.ok(md.includes('* __o__ : _object_ (optional)\n'))
   })
 
   // Joi rules in validate annotations are rendered from their description,
