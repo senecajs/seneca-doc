@@ -43,6 +43,9 @@ part of this release, as amended here.
   Seneca adds to plugin defaults is still left out. New helpers
   `intern.optnames`, `intern.alternatives` and `intern.shapetype` of
   `lib/render.js`.
+* The Parameters section shows a parameter made with `Skip` as
+  `(optional)`. It showed the empty value of the type as a default, such as
+  ``` (optional, default: ``) ```, but an absent `Skip` value stays absent.
 * The renderer reads `actdef.shape` instead of the deprecated
   `actdef.gubu` (D2, `SENECA_DEP_ACTDEF_GUBU`), and the tests use
   `Seneca.valid` instead of `seneca.util.Gubu` (D2,
